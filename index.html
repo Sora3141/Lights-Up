@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lights Up - Puzzle App</title>
+    <style>
+        :root {
+            --bg-color: #0b0f1a;
+            --panel-bg: #161b2c;
+            --modal-bg: #1e253a;
+            --off-color: #2d334a;
+            --on-color: #00f2ff;
+            --glow-color: rgba(0, 242, 255, 0.5);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+            --accent: #3b82f6;
+            --random-accent: #a855f7; /* ランダム用のお洒落な紫 */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            margin: 0;
+            padding-top: 40px;
+        }
+
+        .container { text-align: center; max-width: 600px; position: relative; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 2.2rem; letter-spacing: -1px; margin: 0; }
+        
+        .btn-help {
+            background: var(--panel-bg);
+            border: 1px solid var(--off-color);
+            color: var(--text-sub);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-help:hover { color: white; border-color: white; }
+
+        .description { color: var(--text-sub); margin-bottom: 25px; font-size: 0.9rem; text-align: left; }
+
+        .controls-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: var(--panel-bg);
+            padding: 15px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            flex-wrap: wrap;
+        }
+
+        .input-group { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-sub); }
+        .input-group input, .input-group select {
+            background: #0b0f1a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            outline: none;
+        }
+        .input-group input { width: 40px; text-align: center; }
+
+        .btn-start {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+
+        #grid {
+            display: grid;
+            gap: 8px;
+            background: var(--panel-bg);
+            padding: 15px;
+            border-radius: 16px;
+            margin: 0 auto;
+            width: fit-content;
+        }
+
+        .cell {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cell.off { background-color: var(--off-color); }
+        .cell.on {
+            background-color: var(--on-color);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        #status { font-size: 1.4rem; font-weight: bold; color: #4ade80; height: 1.5em; margin: 15px 0; }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--text-sub);
+            border: 1px solid var(--off-color);
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* モーダル */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            line-height: 1.6;
+        }
+        .modal-content h2 { margin-top: 0; color: var(--on-color); }
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: none; border: none; color: white;
+            font-size: 1.5rem; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Lights Up</h1>
+            <button class="btn-help" onclick="toggleModal(true)">?</button>
+        </div>
+        
+        <p class="description">Select configuration and illuminate all blocks.</p>
+
+        <div class="controls-panel">
+            <div class="input-group">
+                <span>Size:</span>
+                <input type="number" id="input-rows" value="5" min="2" max="12">
+                <span>×</span>
+                <input type="number" id="input-cols" value="5" min="2" max="12">
+            </div>
+
+            <div class="input-group">
+                <span>Mode:</span>
+                <select id="select-pattern">
+                    <option value="blank">Blank</option>
+                    <option value="stripes">Stripes</option>
+                    <option value="mosaic">Mosaic</option>
+                    <option value="random" style="color: #a855f7; font-weight: bold;">Random</option>
+                </select>
+            </div>
+
+            <button id="start-btn" class="btn-start">Start</button>
+        </div>
+
+        <div id="status"></div>
+        <div id="grid"></div>
+
+        <button id="reset-btn" class="btn-reset">Reset Board</button>
+    </div>
+
+    <div id="rule-modal" class="modal-overlay" onclick="toggleModal(false)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="toggleModal(false)">&times;</button>
+            <h2>How to Play</h2>
+            <p><strong>1. Goal</strong><br>すべて点灯させればクリア。</p>
+            <p><strong>2. Logic</strong><br>1つ押すと自分と上下左右が反転します。</p>
+            <p><strong>3. Modes</strong><br>
+                ・<strong>Blank:</strong> すべて消灯<br>
+                ・<strong>Stripes:</strong> 列ごと交互<br>
+                ・<strong>Mosaic:</strong> チェック柄<br>
+                ・<strong>Random:</strong> ランダム配置（解ける盤面を生成）
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const gridElement = document.getElementById('grid');
+        const statusElement = document.getElementById('status');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const inputRows = document.getElementById('input-rows');
+        const inputCols = document.getElementById('input-cols');
+        const selectPattern = document.getElementById('select-pattern');
+        const modal = document.getElementById('rule-modal');
+
+        let board = [];
+        let isCleared = false;
+        let R = 5;
+        let C = 5;
+
+        function toggleModal(show) { modal.style.display = show ? 'flex' : 'none'; }
+
+        function startGame() {
+            isCleared = false;
+            statusElement.innerText = "";
+            R = parseInt(inputRows.value) || 5;
+            C = parseInt(inputCols.value) || 5;
+            const pattern = selectPattern.value;
+
+            gridElement.style.gridTemplateColumns = `repeat(${C}, 1fr)`;
+            
+            if (pattern === 'random') {
+                createRandomSolvableBoard();
+            } else {
+                board = Array.from({ length: R }, (_, r) => 
+                    Array.from({ length: C }, (_, c) => {
+                        if (pattern === 'stripes') return c % 2 === 0;
+                        if (pattern === 'mosaic') return (r + c) % 2 === 0;
+                        return false; // blank
+                    })
+                );
+            }
+            render();
+            checkWin();
+        }
+
+        // 解けるランダム盤面を生成する
+        function createRandomSolvableBoard() {
+            // 一旦すべて ON (クリア状態) から始める
+            board = Array.from({ length: R }, () => Array(C).fill(true));
+            
+            // ランダムに各マスを押すかどうか決める（シャッフル）
+            for (let r = 0; r < R; r++) {
+                for (let c = 0; c < C; c++) {
+                    if (Math.random() > 0.5) {
+                        applyToggle(r, c);
+                    }
+                }
+            }
+            // もし最初から全部ONになってしまったら、もう一度やり直す（念のため）
+            if (board.every(row => row.every(cell => cell === true))) {
+                createRandomSolvableBoard();
+            }
+        }
+
+        function handleCellClick(r, c) {
+            if (isCleared) return;
+            applyToggle(r, c);
+            render();
+            checkWin();
+        }
+
+        // 指定座標とその周囲を反転させる共通処理
+        function applyToggle(r, c) {
+            [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([tr, tc]) => {
+                if (tr >= 0 && tr < R && tc >= 0 && tc < C) board[tr][tc] = !board[tr][tc];
+            });
+        }
+
+        function checkWin() {
+            if (board.every(row => row.every(cell => cell === true))) {
+                isCleared = true;
+                statusElement.innerText = "MISSION CLEAR";
+            }
+        }
+
+        function render() {
+            gridElement.innerHTML = '';
+            for (let r = 0; r < R; r++) {
+                for (let c = 0; c < C; c++) {
+                    const cell = document.createElement('button');
+                    cell.className = `cell ${board[r][c] ? 'on' : 'off'}`;
+                    cell.onclick = () => handleCellClick(r, r, c); // 引数ミス修正
+                    cell.onclick = () => handleCellClick(r, c);
+                    gridElement.appendChild(cell);
+                }
+            }
+        }
+
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', startGame);
+        startGame();
+    </script>
+</body>
+</html>
