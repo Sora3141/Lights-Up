@@ -2,281 +2,10 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBER LIGHTS - Optimized Protocol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CYBER LIGHTS - Mobile Optimized</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        /* --- CSS: Cyberpunk UI Design --- */
-        :root {
-            --bg-dark: #050a14;
-            --panel-bg: rgba(16, 24, 48, 0.9);
-            --neon-cyan: #00f3ff;
-            --neon-pink: #ff00ff;
-            --neon-purple: #bc13fe;
-            --text-color: #e0f7ff;
-            --grid-line: rgba(0, 243, 255, 0.15);
-            --cell-size: 60px; /* 操作性を考慮した大きなセルサイズ */
-        }
-
-        body {
-            font-family: 'Orbitron', sans-serif;
-            background-color: var(--bg-dark);
-            /* 背景の電子グリッド */
-            background-image: 
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 50px 50px;
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            text-transform: uppercase;
-            overflow-x: hidden;
-        }
-
-        /* スキャンラインエフェクト */
-        .scanline {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.3) 50%);
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 100;
-            opacity: 0.2;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 800px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            z-index: 10;
-        }
-
-        /* ヘッダー */
-        .header {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--neon-cyan);
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-
-        h1 {
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-            margin: 0;
-            color: var(--neon-cyan);
-            text-shadow: 0 0 10px var(--neon-cyan);
-            letter-spacing: 2px;
-        }
-
-        .btn-help {
-            background: transparent;
-            border: 2px solid var(--neon-cyan);
-            color: var(--neon-cyan);
-            width: 45px; height: 45px;
-            border-radius: 50%;
-            font-size: 1.2rem;
-            cursor: pointer;
-            box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 5px var(--neon-cyan);
-            transition: 0.3s;
-        }
-        .btn-help:hover {
-            background: var(--neon-cyan);
-            color: var(--bg-dark);
-            box-shadow: 0 0 25px var(--neon-cyan);
-        }
-
-        .description {
-            color: var(--neon-cyan);
-            margin-bottom: 20px;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
-            opacity: 0.8;
-            align-self: flex-start;
-        }
-
-        /* コントロールパネル */
-        .controls-panel {
-            width: 100%;
-            background: var(--panel-bg);
-            border: 1px solid var(--neon-cyan);
-            padding: 25px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
-        }
-
-        .control-row {
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .input-group label { font-size: 0.75rem; letter-spacing: 1px; }
-
-        .input-row { display: flex; align-items: center; gap: 10px; }
-
-        input, select {
-            font-family: 'Orbitron', sans-serif;
-            background: #000;
-            border: 1px solid var(--neon-cyan);
-            color: var(--neon-cyan);
-            padding: 10px;
-            font-size: 1rem;
-            text-align: center;
-            outline: none;
-        }
-
-        select option { background: var(--bg-dark); }
-
-        .btn-start {
-            font-family: 'Orbitron', sans-serif;
-            background: rgba(0, 243, 255, 0.1);
-            color: var(--neon-cyan);
-            border: 2px solid var(--neon-cyan);
-            padding: 15px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1.1rem;
-            box-shadow: 0 0 15px var(--neon-cyan), inset 0 0 10px var(--neon-cyan);
-            transition: 0.3s;
-        }
-
-        .btn-start:hover {
-            background: var(--neon-cyan);
-            color: #000;
-            box-shadow: 0 0 35px var(--neon-cyan);
-        }
-
-        /* 盤面エリア */
-        .grid-container {
-            margin: 20px 0;
-            max-width: 100%;
-            overflow-x: auto;
-            padding: 10px;
-        }
-
-        .grid-frame {
-            border: 3px solid var(--neon-cyan);
-            padding: 15px;
-            background: rgba(0,0,0,0.85);
-            box-shadow: 0 0 30px var(--neon-cyan);
-            border-radius: 4px;
-        }
-
-        #grid {
-            display: grid;
-            gap: 12px;
-        }
-
-        .cell {
-            width: var(--cell-size);
-            height: var(--cell-size);
-            border: 2px solid rgba(0, 243, 255, 0.3);
-            cursor: pointer;
-            transition: all 0.15s ease-out;
-            position: relative;
-            background: rgba(5, 10, 20, 0.9);
-        }
-
-        .cell.on {
-            background: var(--neon-cyan);
-            box-shadow: 
-                0 0 20px var(--neon-cyan), 
-                0 0 40px var(--neon-cyan), 
-                inset 0 0 15px #fff;
-            border-color: #fff;
-        }
-
-        .cell:hover {
-            border-color: var(--neon-cyan);
-            box-shadow: inset 0 0 15px var(--neon-cyan);
-        }
-
-        /* ステータス */
-        #status {
-            font-size: 1.8rem;
-            font-weight: bold;
-            height: 1.5em;
-            margin: 10px 0;
-            color: var(--neon-pink);
-            text-shadow: 0 0 15px var(--neon-pink);
-        }
-
-        .glitch-effect { animation: glitch 1.5s infinite alternate; }
-        @keyframes glitch {
-            0% { text-shadow: 2px 2px var(--neon-cyan), -2px -2px var(--neon-purple); }
-            100% { text-shadow: -2px -2px var(--neon-cyan), 2px 2px var(--neon-purple); }
-        }
-
-        .btn-reset {
-            background: transparent;
-            border: 1px solid var(--text-color);
-            color: var(--text-color);
-            padding: 12px 25px;
-            cursor: pointer;
-            font-family: 'Orbitron', sans-serif;
-            margin-top: 10px;
-            opacity: 0.6;
-            transition: 0.3s;
-        }
-        .btn-reset:hover {
-            opacity: 1;
-            border-color: var(--neon-pink);
-            color: var(--neon-pink);
-            box-shadow: 0 0 15px var(--neon-pink);
-        }
-
-        /* モーダル */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(5, 10, 20, 0.95);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal-content {
-            background: var(--panel-bg);
-            border: 2px solid var(--neon-cyan);
-            padding: 35px;
-            border-radius: 4px;
-            max-width: 450px;
-            text-align: left;
-            position: relative;
-            box-shadow: 0 0 40px rgba(0, 243, 255, 0.4);
-        }
-
-        .modal-content h2 { color: var(--neon-cyan); border-bottom: 1px solid var(--neon-cyan); padding-bottom: 10px; margin-top: 0; }
-        .modal-close { position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--neon-cyan); font-size: 2rem; cursor: pointer; }
-
-        /* スマホ対応 */
-        @media (max-width: 600px) {
-            :root { --cell-size: 45px; }
-            .controls-panel { padding: 15px; }
-            .btn-start { font-size: 0.9rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="scanline"></div>
@@ -287,7 +16,7 @@
             <button class="btn-help" onclick="toggleModal(true)">?</button>
         </header>
         
-        <p class="description">>> SYSTEM_READY: ACCESS GRANTED. ALIGN ALL NODES.</p>
+        <p class="description">>> SYSTEM_MOBILE: ADAPTIVE GRID ACTIVE.</p>
 
         <div class="controls-panel">
             <div class="control-row">
@@ -310,11 +39,10 @@
                     </select>
                 </div>
             </div>
-
             <button id="start-btn" class="btn-start">INITIALIZE SEQUENCE</button>
         </div>
 
-        <div id="status" class=""></div>
+        <div id="status"></div>
         
         <div class="grid-container">
             <div class="grid-frame">
@@ -322,115 +50,19 @@
             </div>
         </div>
 
-        <button id="reset-btn" class="btn-reset">REBOOT_CURRENT_DATA</button>
+        <button id="reset-btn" class="btn-reset">REBOOT_SESSION</button>
     </div>
 
     <div id="rule-modal" class="modal-overlay" onclick="toggleModal(false)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <button class="modal-close" onclick="toggleModal(false)">&times;</button>
-            <h2>>> MANUAL_VO_1</h2>
-            <p><strong>MISSION:</strong> すべてのノードを<span style="color:var(--neon-cyan)">青色点灯</span>させよ。</p>
-            <p><strong>LOGIC:</strong> 1つのノードを操作すると、自身と十字方向の計5箇所が反転する。</p>
-            <p><strong>MODES:</strong><br>
-                - BLANK: 全消灯から開始<br>
-                - STRIPES: 列ごとのデータ列<br>
-                - MOSAIC: 交互配置の幾何学<br>
-                - RANDOM: 解析可能なカオス
-            </p>
+            <h2>>> MANUAL</h2>
+            <p>1. 全ノードを<span style="color:var(--neon-cyan)">青色点灯</span>させよ。</p>
+            <p>2. 十字方向に反転する。画面に合わせてサイズは自動調整される。</p>
             <button class="btn-start" style="width:100%; margin-top:20px;" onclick="toggleModal(false)">ACKNOWLEDGED</button>
         </div>
     </div>
 
-    <script>
-        /* --- JavaScript: Game Protocol Logic --- */
-        const gridElement = document.getElementById('grid');
-        const statusElement = document.getElementById('status');
-        const startBtn = document.getElementById('start-btn');
-        const resetBtn = document.getElementById('reset-btn');
-        const inputRows = document.getElementById('input-rows');
-        const inputCols = document.getElementById('input-cols');
-        const selectPattern = document.getElementById('select-pattern');
-        const modal = document.getElementById('rule-modal');
-
-        let board = [];
-        let isCleared = false;
-        let R = 5;
-        let C = 5;
-
-        function toggleModal(show) { modal.style.display = show ? 'flex' : 'none'; }
-
-        function startGame() {
-            isCleared = false;
-            statusElement.innerText = "";
-            statusElement.classList.remove('glitch-effect');
-            R = parseInt(inputRows.value) || 5;
-            C = parseInt(inputCols.value) || 5;
-            const pattern = selectPattern.value;
-
-            gridElement.style.gridTemplateColumns = `repeat(${C}, 1fr)`;
-            
-            if (pattern === 'random') {
-                createRandomSolvableBoard();
-            } else {
-                board = Array.from({ length: R }, (_, r) => 
-                    Array.from({ length: C }, (_, c) => {
-                        if (pattern === 'stripes') return c % 2 === 0;
-                        if (pattern === 'mosaic') return (r + c) % 2 === 0;
-                        return false; 
-                    })
-                );
-            }
-            render();
-            checkWin();
-        }
-
-        function createRandomSolvableBoard() {
-            board = Array.from({ length: R }, () => Array(C).fill(true));
-            for (let r = 0; r < R; r++) {
-                for (let c = 0; c < C; c++) {
-                    if (Math.random() > 0.5) applyToggle(r, c);
-                }
-            }
-            if (board.every(row => row.every(cell => cell === true))) createRandomSolvableBoard();
-        }
-
-        function handleCellClick(r, c) {
-            if (isCleared) return;
-            applyToggle(r, c);
-            render();
-            checkWin();
-        }
-
-        function applyToggle(r, c) {
-            [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([tr, tc]) => {
-                if (tr >= 0 && tr < R && tc >= 0 && tc < C) board[tr][tc] = !board[tr][tc];
-            });
-        }
-
-        function checkWin() {
-            const allOn = board.every(row => row.every(cell => cell === true));
-            if (allOn) {
-                isCleared = true;
-                statusElement.innerText = "PROTOCOL_CLEARED";
-                statusElement.classList.add('glitch-effect');
-            }
-        }
-
-        function render() {
-            gridElement.innerHTML = '';
-            for (let r = 0; r < R; r++) {
-                for (let c = 0; c < C; c++) {
-                    const cell = document.createElement('button');
-                    cell.className = `cell ${board[r][c] ? 'on' : 'off'}`;
-                    cell.onclick = () => handleCellClick(r, c);
-                    gridElement.appendChild(cell);
-                }
-            }
-        }
-
-        startBtn.addEventListener('click', startGame);
-        resetBtn.addEventListener('click', startGame);
-        window.onload = startGame;
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
